@@ -16,7 +16,8 @@ established science outlets). Every fact in the script must be backed by a sourc
 "wow" facts (a number, an experiment, an animal). If something is disputed, say so or leave it out.
 
 ## 3. Write the episode: `episodes/<slug>.py`
-Copy the structure of `episodes/tickle.py` (the reference for style and pacing).
+The slug must not clash with a module name (voice, explainer, publish, lumen3d, shapes, b3d, bpy).
+Copy the structure of `episodes/babymemory.py` (the reference for style, pacing and the 3D scenes).
 - `TITLE`, `SLUG`, `CAPTION` (punchy first line that teases the surprise + 5–6 hashtags, include #science #didyouknow
   #learnontiktok), `SOURCES` (list of URLs), `BEATS` = list of `(visual_key, arms, text)`; arms: down / point / shrug / up.
 
@@ -34,29 +35,34 @@ Copy the structure of `episodes/tickle.py` (the reference for style and pacing).
 7. Pay off the open loop near the end, then a one-line callback joke, then
    `('follow', 'up', "Follow for a new everyday mystery, every single day!")`.
 8. 230–290 words → 65–85 s with the fast voice. Write numbers as spoken words ("a fifth of a second").
-- Visuals: the keys `intro` and `follow` exist already. For the others, write 6–10 small illustration functions
-  in the episode file and export them:
+- Visuals are **3D, rendered in Blender** (`b3d.py`). The keys `intro` and `follow` exist already. For every other key
+  write one small 3D scene function in the episode file and export them in `SCENES3D`
+  (the reference is the bottom of `episodes/babymemory.py` – copy its style):
 
-      import explainer as X
-      def v_onion(lt, b):                 # lt = seconds since this beat started
-          im, d = X.new_card()            # 940x680 card; draw with PIL ImageDraw
-          X.label(d, (465, 90), 'ONION GAS', 84, X.INK, X.FA)
-          ...
-          return im
-      VISUALS = {'onion': v_onion, ...}
+      def s_onion(S):                       # S = stage; every helper of b3d.py is S.<name>
+          S.headline('ONION GAS')           # big 3D title at the top of the floating board
+          o = S.sphere((0, -0.3, -0.6), 1.2, S.plastic(S.PURPLE))
+          S.wobble(o, S.frames, 10, 2)      # gentle motion (bounce / wobble / spin / key)
+          S.label('tears!', (2.6, -0.6, -1.8), 0.8, S.CYAN)
+      SCENES3D = {'onion': s_onion, ...}
 
-  Shared drawing helpers (head, dog, cat, thermo, bars, badge, title, sub, cross, check ...) live in `episodes/shapes.py`
-  (`from shapes import *`). The slug must not clash with a module name (voice, explainer, publish, lumen3d, shapes).
-  Helpers in explainer.py: new_card, label, arrow, brain, feather, meter, rat, waves, robot_arm, palm, stopwatch,
-  colours INK/YEL/PINK/CYAN/GRN, fonts FA (Anton) / FI (Inter Black) / FB (Inter Bold). Use simple bold flat shapes,
-  a big headline on each card, little animation via `lt`. Unknown keys fall back to a keyword card – avoid relying on that.
+  Stage space: x -4..4, z -2.6..1.7 below the headline, y = depth (props between y -1.5 and 0.6; the board is at y 1).
+  Ready-made 3D props: face, baby, person, brain (lit=[...]), lock, key3d, frame_pic, star, check, cross, qmark, mouse,
+  rays, number, arrow, bar, box, sphere, cylinder, cone, torus, tube, text. Materials: S.plastic(col), S.glow(col),
+  S.metal(). Colours: S.INK YEL PINK CYAN GRN WHITE RED ORANGE PURPLE GREY SKIN BROWN BLUE.
+  Rules: one clear idea per scene, 1–4 props, big readable words (labels ≥ 0.62, the headline fits automatically),
+  bright colours. Each clip is 16 frames and plays forward/backward; use S.once = True to play once and hold.
+  The same key on two beats in a row keeps the same clip. `BIG:` hook lines are rendered as 3D text automatically.
+  Do not write 2D card functions (`VISUALS`) any more; a key without a scene falls back to a plain keyword card.
 
 ## 4. Preview and check
-    python explainer.py <slug> preview      # -> out/<slug>/preview.png
+    python explainer.py <slug> preview      # -> out/<slug>/preview.png (renders the first 3D frame of every scene, ~5 min)
 Look at the preview with the Read tool. Fix anything clipped, overlapping, unreadable or ugly, then preview again.
 
 ## 5. Render
-    python explainer.py <slug>              # -> out/<slug>/<slug>.mp4
+    python explainer.py <slug>              # -> out/<slug>/<slug>.mp4 (Blender renders the rest of the 3D frames first, ~15–25 min)
+Run it in the foreground with a long timeout (up to 600000 ms); if it times out, just run the same command again –
+finished 3D frames are kept and skipped.
 Check with ffprobe: duration >= 65 s, 1080x1920, has audio. Look at stills of the first 3 seconds and 3 later moments
 (ffmpeg -ss). The first frame must already show big text – no empty start.
 

@@ -3,3 +3,4 @@ pillow
 soundfile
 kokoro-onnx
 faster-whisper
+bpy

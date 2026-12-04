@@ -2,7 +2,8 @@
 
 Neues Projekt, ersetzt die Serie Kitchen Chaos (abgebrochen). Die alten Dateien im übergeordneten Ordner werden nicht mehr gebraucht.
 
-- Host: **DR. LUMEN**, eine 3D-Glühbirne mit runder Brille, roter Fliege und weißen Handschuhen. Sie leuchtet, wenn sie spricht.
+- Host: **DR. LUMEN**, eine 3D-Glühbirne mit runder Brille, roter Fliege und weißen Handschuhen. Seit Dezember 2026 alles in echtem 3D (Blender):
+  Lumen als Blender-Modell mit animierten Posen-Loops, 3D-Bühne als Hintergrund, 3D-Grafiken pro Satz, Hook-Wörter als 3D-Text.
 - Format: Englisch, 9:16 (1080x1920), **über 60 s** (wichtig für die Monetarisierung), spannende Alltagsfragen ("Why can't you tickle yourself?")
 - Stimme: Kokoro TTS (Open Source, ONNX-Version), Stimme `am_michael`, Tempo 1.08
 - Untertitel: Wort für Wort (Whisper-Alignment), aktives Wort gelb
@@ -21,7 +22,11 @@ Neues Projekt, ersetzt die Serie Kitchen Chaos (abgebrochen). Die alten Dateien 
 | episodes/fingers.py | Why do your fingers wrinkle in water? | 74 s |
 
 ## Dateien
-- `lumen3d.py` – Figur (SDF-Raymarching, numpy + PIL). `python lumen3d.py` rendert alle Posen nach cache/ (dauert ca. 10 Min.)
+- `b3d.py` – alles 3D (Blender als Python-Modul `bpy`, Cycles auf der CPU):
+  - `python b3d.py host` – Lumen-Animationen (4 Armposen × 4 Münder × 16 Bilder) nach `cache3d/host/` (einmalig, ca. 45 Min., liegt im Repo)
+  - `python b3d.py bg` – 3D-Bühne nach `cache3d/bg.jpg` (einmalig)
+  - `python b3d.py ill <folge>` – 3D-Grafiken (`SCENES3D` in der Folge) + Hook-Wörter nach `out/<folge>/` (läuft automatisch beim Rendern)
+- `lumen3d.py` – alte Figur (SDF-Raymarching), nur noch Fallback, falls `cache3d/host` fehlt
 - `voice.py` – Kokoro-Stimme pro Satz + Wort-Timings (faster-whisper), schreibt voice.wav + timing.json
 - `explainer.py` – Video-Renderer. `python explainer.py tickle preview` (Kontaktbogen) / `python explainer.py tickle` (fertiges MP4 in out/tickle/)
 - `publish.py` – lädt ein fertiges Video auf den media-Branch und gibt die öffentliche URL aus

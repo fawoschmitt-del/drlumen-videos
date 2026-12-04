@@ -3,6 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 pip install --break-system-packages -q -r requirements.txt
+[ -L models ] && mkdir -p "$(readlink models)"
 mkdir -p models
 [ -f models/kokoro-v1.0.onnx ] || curl -sL -o models/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
 [ -f models/voices-v1.0.bin ] || curl -sL -o models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin

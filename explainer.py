@@ -63,6 +63,8 @@ def paste_c(img, im, cx, cy, scale=1.0, angle=0, alpha=1.0):
 _BG = None
 def background():
     global _BG
+    if _BG is None and os.path.exists(os.path.join(HERE, 'cache3d', 'bg.jpg')):      # 3D stage rendered in Blender
+        _BG = Image.open(os.path.join(HERE, 'cache3d', 'bg.jpg')).convert('RGB').resize((W, H))
     if _BG is None:
         y = np.linspace(0, 1, H)[:, None, None]
         top = np.array((34, 26, 74), np.float32); bot = np.array((12, 70, 96), np.float32)
@@ -392,6 +394,24 @@ def spr(name):
     return _SPR[name]
 GLOW = radial((820, 820), (255, 220, 110), 255, 1.5)
 
+HOST3D = os.path.join(HERE, 'cache3d', 'host')
+HOST_FPS, HOST_N = 12, 16
+_H3 = {}
+_H3BOX = None
+def host3d(name, f):
+    """frame f (1..16) of a 3D pose loop, cropped to one fixed box so the character never jumps"""
+    global _H3BOX
+    k = (name, f)
+    if k not in _H3:
+        im = Image.open(os.path.join(HOST3D, f'{name}_{f:02d}.webp')).convert('RGBA')
+        if _H3BOX is None:
+            boxes = [Image.open(p).getchannel('A').getbbox() for p in glob.glob(os.path.join(HOST3D, '*_01.webp'))]
+            boxes = [b for b in boxes if b]
+            _H3BOX = (min(b[0] for b in boxes) - 6, min(b[1] for b in boxes) - 6, max(b[2] for b in boxes) + 6, max(b[3] for b in boxes) + 6)
+        _H3[k] = im.crop(_H3BOX)
+    return _H3[k]
+def has_host3d(): return os.path.exists(os.path.join(HOST3D, 'up_wide_16.webp')) and os.path.exists(os.path.join(HOST3D, 'shrug_blink_13.webp'))
+
 def host(img, t, beat, env_v, bt, punch=0.0):
     arms = beat['pose'] if beat else 'down'
     speaking = beat is not None and beat['start'] <= t <= beat['end']
@@ -399,9 +419,14 @@ def host(img, t, beat, env_v, bt, punch=0.0):
     if speaking:
         m = 'wide' if env_v > 0.62 else ('mid' if env_v > 0.16 else 'smile')
     blink = (t % 3.3) < 0.12 and m == 'smile' and arms != 'up'
-    name = f'lumen_{arms}_blink' if blink else f'lumen_{arms}_{m}'
-    sp = spr(name)
-    sc = 0.70
+    if has_host3d():
+        f = int(t * HOST_FPS) % HOST_N + 1
+        if blink: f = ((f - 1 + 2) // 4 * 4) % HOST_N + 1          # blink loops only exist for frames 1, 5, 9, 13
+        sp = host3d(f'{arms}_blink' if blink else f'{arms}_{m}', f)
+        sc = 1.04
+    else:
+        sp = spr(f'lumen_{arms}_blink' if blink else f'lumen_{arms}_{m}')
+        sc = 0.70
     bob = 12 * math.sin(t * 2 * math.pi * 1.1)
     pop = 1 + 0.09 * math.exp(-bt * 9) * math.cos(bt * 25) if bt < 0.6 else 1      # squash on pose change
     pop += 0.05 * punch
@@ -417,6 +442,32 @@ def host(img, t, beat, env_v, bt, punch=0.0):
     img.paste(sh, (int(cx - 210), int(feet - 40)), sh)
     img.paste(s2, (int(cx - w / 2), int(feet - h + bob - 30)), s2)
 
+# ------------------------------------------------------------------ 3D illustrations (rendered by b3d.py, see SCENES3D)
+ILL_FPS = 12
+ILL_W = 980          # on-screen width of a 3D illustration (its bottom stays above the captions)
+_ILL = {}
+def ill_dir(ep, key):
+    d = os.path.join(HERE, 'out', ep, 'ill', key)
+    if os.path.exists(os.path.join(d, '01.webp')): return d
+    d = os.path.join(HERE, 'cache3d', 'ill', key)
+    return d if os.path.exists(os.path.join(d, '01.webp')) else None
+def ill_frame(d, lt):
+    if d not in _ILL:
+        mode = open(os.path.join(d, 'mode.txt')).read().strip() if os.path.exists(os.path.join(d, 'mode.txt')) else 'loop'
+        n = len(glob.glob(os.path.join(d, '[0-9][0-9].webp')))
+        _ILL[d] = (mode, n, {})
+    mode, n, cache = _ILL[d]
+    i = int(lt * ILL_FPS)
+    if mode == 'pingpong' and n > 1:
+        i %= 2 * n - 2; i = i if i < n else 2 * n - 2 - i
+    elif mode == 'loop': i %= n
+    else: i = min(i, n - 1)
+    i += 1
+    if i not in cache:
+        cache.clear() if len(cache) > 40 else None
+        cache[i] = Image.open(os.path.join(d, f'{i:02d}.webp')).convert('RGBA')
+    return cache[i]
+
 # ------------------------------------------------------------------ hook: giant stamped text instead of a card
 # a beat whose visual is 'BIG:LINE ONE|LINE TWO|LINE THREE' stamps the lines in, one after another
 BIG_COLS = [(255, 255, 255), YEL, PINK, CYAN]
@@ -429,7 +480,8 @@ def big_times(beat):
         hit = [a for w, a, e in ws if re.sub(r'[^a-z0-9]', '', clean(w).lower()) == first and a >= (out[-1] if out else -1)]
         out.append(hit[0] if hit else beat['start'] + i * 0.35)
     return out
-def draw_big(img, beat, t):
+def _slug(x): return ''.join(ch if ch.isalnum() else '_' for ch in x.lower())[:40]
+def draw_big(img, beat, t, T={}):
     lines = big_lines(beat); times = big_times(beat)
     n = len(lines); size = 230 if n <= 3 else 170
     y0 = 560 - (n - 1) * size * 0.55
@@ -437,8 +489,12 @@ def draw_big(img, beat, t):
         if t < t0: continue
         k = t - t0
         sc = 1.0 + 0.9 * math.exp(-k * 14)
-        im = text_img(ln, font(FA, size), BIG_COLS[i % len(BIG_COLS)], 16)
-        sc *= min(1.0, 1000 / im.width)
+        p3 = os.path.join(HERE, 'out', T.get('ep', ''), 'big', f'{_slug(ln)}_{i}.png')
+        if os.path.exists(p3):
+            im = Image.open(p3).convert('RGBA'); sc *= (size / 230) * 0.98 * min(1.0, 1060 / im.width)
+        else:
+            im = text_img(ln, font(FA, size), BIG_COLS[i % len(BIG_COLS)], 16)
+            sc *= min(1.0, 1000 / im.width)
         paste_c(img, im, W / 2, y0 + i * size * 1.1, sc, angle=(-3 if i % 2 else 3) * math.exp(-k * 6))
 
 # ------------------------------------------------------------------ camera
@@ -471,18 +527,22 @@ def frame(T, t, env):
     host(img, t, beat, ev, lt + 0.1, punch)
     big = beat['vis'].startswith('BIG:')
     if big:
-        draw_big(img, beat, t)
+        draw_big(img, beat, t, T)
     else:
+        d3 = ill_dir(T.get('ep', ''), beat['vis'])
         fn = VISUALS.get(beat['vis'], card_text)
         prev = beats[bi - 1]['vis'] if bi > 0 else ''
-        same_as_prev = bi > 0 and VISUALS.get(prev) is fn and fn is not card_text and prev.rstrip('23') == beat['vis'].rstrip('23')
+        same_as_prev = bi > 0 and prev == beat['vis'] or (d3 is None and bi > 0 and VISUALS.get(prev) is fn and fn is not card_text and prev.rstrip('23') == beat['vis'].rstrip('23'))
         k = 1.0 if same_as_prev else ease_back((lt + 0.1) / 0.28)
         j = bi                                   # a card shown over several beats keeps animating from its first beat
         while j > 0 and beats[j - 1]['vis'] == beat['vis']: j -= 1
-        card = fn(max(0, t - beats[j]['start']), beat)
+        if d3:
+            card = ill_frame(d3, max(0, t - beats[j]['start']))
+        else:
+            card = fn(max(0, t - beats[j]['start']), beat)
         mode = ENTER[bi % len(ENTER)]
-        cx, cyc, sc, ang = W / 2, 175 + CH / 2, 1.0, 0
-        if mode == 'pop': sc = 0.5 + 0.5 * k; ang = (1 - min(1, k)) * -8
+        cx, cyc, sc, ang = W / 2, (150 + card.height * ILL_W / card.width / 2) if d3 else 175 + CH / 2, (ILL_W / card.width if d3 else 1.0), 0
+        if mode == 'pop': sc *= 0.5 + 0.5 * k; ang = (1 - min(1, k)) * -8
         elif mode == 'left': cx -= 1150 * (1 - k); ang = (1 - k) * 10
         elif mode == 'right': cx += 1150 * (1 - k); ang = -(1 - k) * 10
         else: cyc -= 1000 * (1 - k)
@@ -601,6 +661,7 @@ def _load(ep):
         VISUALS.update(getattr(E, 'VISUALS', {}))        # episode-specific illustrations
         outdir = os.path.join(HERE, 'out', ep); os.makedirs(outdir, exist_ok=True)
         T = VO.build(E.BEATS, outdir, os.path.join(outdir, 'timing.json'))
+        T['ep'] = ep
         env = VO.envelope(os.path.join(outdir, 'voice.wav'), FPS)
         env = np.convolve(env, np.ones(2) / 2, 'same')
         _CACHE[ep] = (T, env)
@@ -610,8 +671,9 @@ if __name__ == '__main__':
     ep = sys.argv[1]
     mode = sys.argv[2] if len(sys.argv) > 2 else 'full'
     outdir = os.path.join(HERE, 'out', ep)
+    # 3D parts (Blender): hook words, one clip per illustration. preview renders only the first frame of each clip
+    subprocess.run([sys.executable, os.path.join(HERE, 'b3d.py'), 'ill', ep] + (['first'] if mode in ('preview', 'still') else []), check=True)
     T, env = _load(ep)
-    L3.make  # poses are rendered on demand
     if mode == 'preview':
         bs = T['beats']
         times = [b['start'] + (b['end'] - b['start']) * 0.6 for b in bs][:12]
@@ -627,7 +689,8 @@ if __name__ == '__main__':
         nproc = int(os.environ.get('NPROC', os.cpu_count() or 2))
         step = math.ceil(nf / nproc)
         jobs = [(ep, i, min(nf, i + step), os.path.join(outdir, f'_part{k}.mp4')) for k, i in enumerate(range(0, nf, step))]
-        for k in L3.POSES: L3.make(k)
+        if not has_host3d():
+            for k in L3.POSES: L3.make(k)
         with Pool(nproc) as pool: parts = pool.map(_render_range, jobs)
         mix(outdir, total, T)
         with open(os.path.join(outdir, 'parts.txt'), 'w') as f:
