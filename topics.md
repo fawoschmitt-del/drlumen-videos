@@ -17,6 +17,7 @@
 | 2026-12-07 | onions | Why do onions make you cry? |
 | 2026-12-08 | mosquito | Why do mosquitoes bite some people more than others? |
 | 2026-12-09 | babymemory | Why can't you remember being a baby? |
+| 2026-12-10 | ohrwurm | Warum bleibt ein Lied im Kopf stecken? |
 
 ## Backlog (pick the most surprising one; add new ideas any time)
 - Why does time feel faster as you get older?
@@ -33,6 +34,5 @@
 - Why is the sky blue but sunsets red?
 - Why do we get déjà vu?
 - Why do old books smell like that?
-- Why does a song get stuck in your head?
 - Why does your foot "fall asleep"?
 - Why can't we breathe underwater like fish?
