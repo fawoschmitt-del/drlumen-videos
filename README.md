@@ -22,7 +22,7 @@ Neues Projekt, ersetzt die Serie Kitchen Chaos (abgebrochen). Die alten Dateien 
 | episodes/fingers.py | Why do your fingers wrinkle in water? | 74 s |
 
 ## Dateien
-- `b3d.py` – alles 3D (Blender als Python-Modul `bpy`, Cycles auf der CPU):
+- `b3d.py` – 3D-Werkzeug (Blender als Python-Modul `bpy`, nur bei Bedarf: `pip install bpy`). Seit 4.12. nutzt das Video nur noch Lumen + Bühne aus `cache3d/`, die Grafiken sind wieder 2D:
   - `python b3d.py host` – Lumen-Animationen (4 Armposen × 4 Münder × 16 Bilder) nach `cache3d/host/` (einmalig, ca. 45 Min., liegt im Repo)
   - `python b3d.py bg` – 3D-Bühne nach `cache3d/bg.jpg` (einmalig)
   - `python b3d.py ill <folge>` – 3D-Grafiken (`SCENES3D` in der Folge) + Hook-Wörter nach `out/<folge>/` (läuft automatisch beim Rendern)

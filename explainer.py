@@ -208,9 +208,11 @@ def v_hook2(lt, b):
     return im
 def v_intro(lt, b):
     im, d = new_card()
-    label(d, (CW / 2 - 5, 230), 'DR. LUMEN', 170, YEL, FA, stroke=10)
-    label(d, (CW / 2 - 5, 400), 'everyday mysteries,', 60, INK, FI)
-    label(d, (CW / 2 - 5, 480), 'explained.', 60, INK, FI)
+    label(d, (CW / 2 - 5, 150), 'DR. LUMEN', 150, YEL, FA, stroke=10)
+    label(d, (CW / 2 - 5, 290), 'jeden Tag ein Alltagsrätsel', 54, INK, FI)
+    p = 1 + 0.06 * math.sin(lt * 9)                                       # pulsing follow button
+    d.rounded_rectangle([CW / 2 - 5 - 250 * p, 400, CW / 2 - 5 + 250 * p, 560], 80, fill=PINK, outline=INK, width=8)
+    label(d, (CW / 2 - 5, 480), '+ FOLGEN', 84, (255, 255, 255), FA, stroke=4)
     return im
 def v_title(lt, b):
     im, d = new_card()
@@ -336,11 +338,11 @@ def v_outro(lt, b):
     return im
 def v_follow(lt, b):
     im, d = new_card()
-    label(d, (CW / 2 - 5, 170), 'NEW MYSTERY', 120, INK, FA)
-    label(d, (CW / 2 - 5, 320), 'EVERY DAY', 120, PINK, FA, stroke=5)
+    label(d, (CW / 2 - 5, 170), 'NEUES RÄTSEL', 120, INK, FA)
+    label(d, (CW / 2 - 5, 320), 'JEDEN TAG', 120, PINK, FA, stroke=5)
     p = 1 + 0.05 * math.sin(lt * 8)
     d.rounded_rectangle([CW / 2 - 5 - 230 * p, 450, CW / 2 - 5 + 230 * p, 600], 75, fill=PINK, outline=INK, width=8)
-    label(d, (CW / 2 - 5, 525), '+ FOLLOW', 76, (255, 255, 255), FA, stroke=4)
+    label(d, (CW / 2 - 5, 525), '+ FOLGEN', 76, (255, 255, 255), FA, stroke=4)
     return im
 
 def card_text(lt, b):            # fallback: keyword card from the beat text
@@ -420,14 +422,13 @@ def host(img, t, beat, env_v, bt, punch=0.0):
         m = 'wide' if env_v > 0.62 else ('mid' if env_v > 0.16 else 'smile')
     blink = (t % 3.3) < 0.12 and m == 'smile' and arms != 'up'
     if has_host3d():
-        f = int(t * HOST_FPS) % HOST_N + 1
-        if blink: f = ((f - 1 + 2) // 4 * 4) % HOST_N + 1          # blink loops only exist for frames 1, 5, 9, 13
+        f = 1                                    # always facing the camera (the turning loop was too wobbly)
         sp = host3d(f'{arms}_blink' if blink else f'{arms}_{m}', f)
         sc = 1.04
     else:
         sp = spr(f'lumen_{arms}_blink' if blink else f'lumen_{arms}_{m}')
         sc = 0.70
-    bob = 12 * math.sin(t * 2 * math.pi * 1.1)
+    bob = 6 * math.sin(t * 2 * math.pi * 0.9)
     pop = 1 + 0.09 * math.exp(-bt * 9) * math.cos(bt * 25) if bt < 0.6 else 1      # squash on pose change
     pop += 0.05 * punch
     cx, feet = W / 2, 1700
@@ -671,8 +672,6 @@ if __name__ == '__main__':
     ep = sys.argv[1]
     mode = sys.argv[2] if len(sys.argv) > 2 else 'full'
     outdir = os.path.join(HERE, 'out', ep)
-    # 3D parts (Blender): hook words, one clip per illustration. preview renders only the first frame of each clip
-    subprocess.run([sys.executable, os.path.join(HERE, 'b3d.py'), 'ill', ep] + (['first'] if mode in ('preview', 'still') else []), check=True)
     T, env = _load(ep)
     if mode == 'preview':
         bs = T['beats']
