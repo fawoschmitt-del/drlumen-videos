@@ -65,18 +65,18 @@ It prints the public URL (raw.githubusercontent.com/.../media/videos/...).
 - organizationId `6b07ead9dd55bfceaae3d5bf`
 - TikTok @editor_73902: channelId `6b07ebca8541f09ecbac83e4`
 - YouTube "Hans peter": channelId `6b0812448541f09ecbadfd9e`
-- Post time: the next **01:00 Europe/Berlin** (= 7 pm US East / 4 pm US West). Use get_account for currentTime
+- Post time: **18:00 Europe/Berlin** (German audience, after work). Use get_account for currentTime
   and the right UTC offset (+01:00 in winter, +02:00 in summer). mode `customScheduled`, schedulingType `automatic`.
 - TikTok: text = CAPTION, assets = [{video: {url}}], metadata.tiktok = {title: TITLE, isAiGenerated: true}
 - YouTube: text = CAPTION (+ a line "Quellen:" with the URLs), assets = [{video: {url}}],
   metadata.youtube = {type: "short", title: TITLE + " #shorts" (max 100 chars), categoryId: "27", isAiGenerated: true,
   madeForKids: false, privacy: "public"}
 - Don't create a second post if one for this episode already exists (list_posts first). If a post is already
-  scheduled at that 01:00 slot on a channel, use the following day's 01:00 instead (one video per day).
+  scheduled at that 18:00 slot on a channel, use the following day's 18:00 instead (one video per day).
 - **Backlog check first (before step 1!):** list_posts with status scheduled. The Buffer free plan allows max. 10 scheduled
   posts per channel. If a channel already has 10 or more scheduled posts, do NOT make a video today: just report
-  "Vorrat voll (N Folgen geplant bis <letztes Datum>)" and stop. Otherwise schedule the new video on the 01:00 slot of the
-  day AFTER the last scheduled post (so the queue stays one video per day without gaps or doubles).
+  "Vorrat voll (N Folgen geplant bis <letztes Datum>)" and stop. Otherwise schedule the new video on the 18:00 slot of the
+  day AFTER the last scheduled post (or the next 18:00 if nothing is scheduled) (so the queue stays one video per day without gaps or doubles).
 
 ## 8. Save
 Add the episode to the "Done" table in `topics.md` (remove it from the backlog), then
