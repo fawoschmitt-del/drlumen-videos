@@ -18,10 +18,10 @@
 | 2026-12-08 | mosquito | Why do mosquitoes bite some people more than others? |
 | 2026-12-09 | babymemory | Why can't you remember being a baby? |
 | 2026-12-10 | ohrwurm | Warum bleibt ein Lied im Kopf stecken? |
+| 2026-12-11 | scharf | Warum brennt scharfes Essen im Mund? |
 
 ## Backlog (pick the most surprising one; add new ideas any time)
 - Why does time feel faster as you get older?
-- Why does spicy food feel hot?
 - Why does your stomach growl?
 - Why do cats purr?
 - Why do your ears pop on a plane?
