@@ -30,8 +30,14 @@ def main(src, name=None):
             with open(os.path.join(tmp, f), 'wb') as fh:
                 fh.write(subprocess.run(['git', 'show', f'origin/media:{f}'], cwd=HERE, capture_output=True).stdout)
     shutil.copy(src, os.path.join(vids, name))
-    allv = sorted(glob.glob(os.path.join(vids, '*.mp4')), key=os.path.getmtime)
-    for f in allv[:-KEEP]: os.remove(f)
+    # upload order lives in videos/order.txt (file mtimes are useless here: every file is rewritten above,
+    # so sorting by mtime deleted videos that were still scheduled). Unknown files count as oldest.
+    order_f = os.path.join(vids, 'order.txt')
+    order = open(order_f).read().split() if os.path.exists(order_f) else []
+    present = sorted(os.path.basename(f) for f in glob.glob(os.path.join(vids, '*.mp4')))
+    order = [n for n in present if n not in order] + [n for n in order if n in present and n != name] + [name]
+    for n in order[:-KEEP]: os.remove(os.path.join(vids, n))
+    with open(order_f, 'w') as fh: fh.write('\n'.join(order[-KEEP:]) + '\n')
     git('init', '-q', '-b', 'media', cwd=tmp)
     git('add', 'videos', cwd=tmp)
     git('-c', 'user.name=Dr Lumen Bot', '-c', 'user.email=bot@users.noreply.github.com', 'commit', '-q', '-m', f'media: {name}', cwd=tmp)
