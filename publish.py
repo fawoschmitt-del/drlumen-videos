@@ -35,7 +35,7 @@ def main(src, name=None):
     order_f = os.path.join(vids, 'order.txt')
     order = open(order_f).read().split() if os.path.exists(order_f) else []
     present = sorted(os.path.basename(f) for f in glob.glob(os.path.join(vids, '*.mp4')))
-    order = [n for n in present if n not in order] + [n for n in order if n in present and n != name] + [name]
+    order = [n for n in present if n not in order and n != name] +[n for n in order if n in present and n != name] + [name]
     for n in order[:-KEEP]: os.remove(os.path.join(vids, n))
     with open(order_f, 'w') as fh: fh.write('\n'.join(order[-KEEP:]) + '\n')
     git('init', '-q', '-b', 'media', cwd=tmp)
