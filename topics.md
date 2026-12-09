@@ -22,6 +22,7 @@
 | 2026-12-08 | fingerabdruck | Warum haben wir Fingerabdrücke? (Buffer: 08.12.2026 18:00 Berlin) |
 | 2026-12-09 | magenknurren | Warum knurrt dein Magen? (Buffer: 09.12.2026 18:00 Berlin) |
 | 2026-12-10 | schnurren | Warum schnurren Katzen? (Buffer: 10.12.2026 18:00 Berlin) |
+| 2026-12-11 | altebuecher | Warum riechen alte Bücher so? (Buffer: 11.12.2026 18:00 Berlin) |
 
 ## Backlog (pick the most surprising one; add new ideas any time)
 - Why does time feel faster as you get older?
@@ -33,6 +34,5 @@
 - How do noise-cancelling headphones work?
 - Why is the sky blue but sunsets red?
 - Why do we get déjà vu?
-- Why do old books smell like that?
 - Why does your foot "fall asleep"?
 - Why can't we breathe underwater like fish?
