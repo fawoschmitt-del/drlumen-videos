@@ -23,11 +23,11 @@
 | 2026-12-09 | magenknurren | Warum knurrt dein Magen? (Buffer: 09.12.2026 18:00 Berlin) |
 | 2026-12-10 | schnurren | Warum schnurren Katzen? (Buffer: 10.12.2026 18:00 Berlin) |
 | 2026-12-11 | altebuecher | Warum riechen alte Bücher so? (Buffer: 11.12.2026 18:00 Berlin) |
+| 2026-12-12 | eis | Warum schwimmt Eis eigentlich? (Buffer: 12.12.2026 18:00 Berlin) |
 
 ## Backlog (pick the most surprising one; add new ideas any time)
 - Why does time feel faster as you get older?
 - Why do your ears pop on a plane?
-- Why does ice float?
 - Why is the ocean salty?
 - What happens to your body when you stay awake too long?
 - Why do we get "pins and needles"?
