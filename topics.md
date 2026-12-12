@@ -25,6 +25,7 @@
 | 2026-12-11 | altebuecher | Warum riechen alte Bücher so? (Buffer: 11.12.2026 18:00 Berlin) |
 | 2026-12-12 | eis | Warum schwimmt Eis eigentlich? (Buffer: 12.12.2026 18:00 Berlin) |
 | 2026-12-13 | meersalz | Warum ist das Meer salzig? (Buffer: 13.12.2026 18:00 Berlin) |
+| 2026-12-14 | himmel | Warum ist der Himmel blau und der Sonnenuntergang rot? (Buffer: 14.12.2026 18:00 Berlin) |
 
 ## Backlog (pick the most surprising one; add new ideas any time)
 - Why does time feel faster as you get older?
@@ -32,7 +33,6 @@
 - What happens to your body when you stay awake too long?
 - Why do we get "pins and needles"?
 - How do noise-cancelling headphones work?
-- Why is the sky blue but sunsets red?
 - Why do we get déjà vu?
 - Why does your foot "fall asleep"?
 - Why can't we breathe underwater like fish?
